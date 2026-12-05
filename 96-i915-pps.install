@@ -1,0 +1,35 @@
+#!/usr/bin/bash
+set -eu
+
+[[ ${1:-} == add ]] || exit 0
+release=${2:-}
+[[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.fc[0-9]+\.x86_64$ ]] || exit 0
+
+status() {
+    printf '%s\n' "$*"
+    { printf '%s\n' "$*" >/dev/tty; } 2>/dev/null || :
+}
+
+image=/boot/initramfs-$release.img
+if [[ ! -f $image ]]; then
+    status "i915 PPS: no Fedora initramfs at $image. Skipping $release."
+    exit 0
+fi
+
+exec 9>"/run/lock/i915-pps-$release.lock"
+flock 9
+work=$(mktemp -d "/var/tmp/i915-pps-$release.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+log=$(mktemp "/var/log/i915-pps-$release.XXXXXXXX")
+chmod 0644 "$log"
+chown akmods:akmods "$work"
+status "Building patched i915 for $release. Log: $log"
+
+if runuser -u akmods -- /usr/libexec/i915-pps/build-i915 "$release" "$work" >>"$log" 2>&1 &&
+   /usr/libexec/i915-pps/install-i915 "$release" "$work/i915.ko" \
+       "$image" >>"$log" 2>&1; then
+    status "Patched i915 is ready for $release."
+else
+    status "i915 PPS update failed for $release. Check $log. The previous boot image was preserved."
+    exit 1
+fi

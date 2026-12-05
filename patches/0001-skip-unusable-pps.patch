@@ -1,0 +1,36 @@
+--- a/drivers/gpu/drm/i915/display/intel_pps.c
++++ b/drivers/gpu/drm/i915/display/intel_pps.c
+@@ -371,11 +371,9 @@
+ 	return 1;
+ }
+ 
+-static bool intel_pps_is_valid(struct intel_dp *intel_dp)
+-{
+-	struct intel_display *display = to_intel_display(intel_dp);
+-
+-	if (intel_dp->pps.pps_idx == 1 &&
++static bool intel_pps_is_valid(struct intel_display *display, int pps_idx)
++{
++	if (pps_idx == 1 &&
+ 	    INTEL_PCH_TYPE(display) >= PCH_ICP &&
+ 	    INTEL_PCH_TYPE(display) <= PCH_ADP)
+ 		return intel_de_read(display, SOUTH_CHICKEN1) & ICP_SECOND_PPS_IO_SELECT;
+@@ -389,6 +387,9 @@
+ 	int pps_idx, pps_num = intel_num_pps(display);
+ 
+ 	for (pps_idx = 0; pps_idx < pps_num; pps_idx++) {
++		if (!intel_pps_is_valid(display, pps_idx))
++			continue;
++
+ 		if (check(display, pps_idx))
+ 			return pps_idx;
+ 	}
+@@ -440,7 +441,7 @@
+ 			    pps_name(intel_dp));
+ 	}
+ 
+-	return intel_pps_is_valid(intel_dp);
++	return intel_pps_is_valid(display, intel_dp->pps.pps_idx);
+ }
+ 
+ void vlv_pps_reset_all(struct intel_display *display)
