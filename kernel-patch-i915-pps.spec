@@ -2,7 +2,7 @@
 
 Name:           kernel-patch-i915-pps
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Rebuild Fedora's i915 module with eDP panel power fixes
 License:        MIT
 Source0:        %{name}-%{version}.tar.gz
@@ -53,7 +53,7 @@ install -D -m 0755 96-i915-pps.install %{buildroot}%{_prefix}/lib/kernel/install
 for tool in build-i915 install-i915 maintain-i915; do
     install -D -m 0755 "$tool" "%{buildroot}%{_libexecdir}/i915-pps/$tool"
 done
-for patch in patches/*.patch; do
+for patch in patches/v1/*.patch patches/v2/*.patch; do
     install -D -m 0644 "$patch" "%{buildroot}%{_libexecdir}/i915-pps/$patch"
 done
 
@@ -86,5 +86,8 @@ fi
 %{_libexecdir}/i915-pps/
 
 %changelog
+* Sat Dec 12 2026 kernel-patch-i915-pps contributors - 0.1.0-2
+- Support i915 sources that check sequencer ownership during fallback.
+
 * Sat Dec 05 2026 kernel-patch-i915-pps contributors - 0.1.0-1
 - Package the i915 PPS kernel-install automation.

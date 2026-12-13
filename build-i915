@@ -65,13 +65,34 @@ if [[ -s linux-kernel-test.patch ]] && (( $(wc -l < linux-kernel-test.patch) > 9
     git -C "$source" apply "$work/sources/linux-kernel-test.patch"
 fi
 
-for patch in "$patches"/*.patch; do
-    if git -C "$source" apply --reverse --check "$patch" 2>/dev/null; then
-        printf 'Already present: %s\n' "${patch##*/}"
-    else
-        git -C "$source" apply "$patch"
+series=
+for candidate in "$patches"/v{1,2}; do
+    pending=()
+    present=()
+    for patch in "$candidate"/*.patch; do
+        if git -C "$source" apply --reverse --check "$patch" 2>/dev/null; then
+            present+=("$patch")
+        else
+            pending+=("$patch")
+        fi
+    done
+    if (( ${#pending[@]} == 0 )) ||
+       git -C "$source" apply --check "${pending[@]}" 2>/dev/null; then
+        series=$candidate
+        break
     fi
 done
+[[ -n $series ]] || die "no matching PPS patch series for the source layout in $release"
+
+for patch in "${present[@]}"; do
+    printf 'Already present: %s\n' "${patch#"$patches"/}"
+done
+if (( ${#pending[@]} )); then
+    git -C "$source" apply "${pending[@]}"
+    for patch in "${pending[@]}"; do
+        printf 'Applied: %s\n' "${patch#"$patches"/}"
+    done
+fi
 
 build=$work/build
 cp "$devel/.config" "$build/.config"
