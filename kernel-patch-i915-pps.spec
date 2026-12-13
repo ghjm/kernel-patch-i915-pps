@@ -2,7 +2,7 @@
 
 Name:           kernel-patch-i915-pps
 Version:        0.1.0
-Release:        2%{?dist}
+Release:        %autorelease -b 3
 Summary:        Rebuild Fedora's i915 module with eDP panel power fixes
 License:        MIT
 Source0:        %{name}-%{version}.tar.gz

@@ -39,7 +39,8 @@ For COPR, configure a Git SCM package with
 subdirectory empty, specify `kernel-patch-i915-pps.spec` as the spec file,
 and choose the Make SRPM method.
 COPR uses `.copr/Makefile` to archive the checkout and produce the source RPM.
-To run the same step locally:
+The spec sets the package version, and `rpmautospec` calculates the RPM release
+from Git history. To run the same step locally, install `rpmautospec` and run:
 
 ```bash
 make -f .copr/Makefile srpm outdir=/path/to/output
