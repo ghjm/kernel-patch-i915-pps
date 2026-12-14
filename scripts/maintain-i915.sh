@@ -28,7 +28,7 @@ case "${1:-}" in
                       ! -e /boot/vmlinuz-$release && ! -e /boot/initramfs-$release.img ]]; then
                     rm -- "$override"
                 else
-                    /usr/libexec/i915-pps/install-i915 "$release" --restore \
+                    /usr/libexec/i915-pps/install-i915.sh "$release" --restore \
                         "/boot/initramfs-$release.img"
                 fi
                 rmdir -- "$(dirname "$override")" 2>/dev/null || :

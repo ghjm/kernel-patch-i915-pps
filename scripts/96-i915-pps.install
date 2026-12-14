@@ -25,8 +25,8 @@ chmod 0644 "$log"
 chown akmods:akmods "$work"
 status "Building patched i915 for $release. Log: $log"
 
-if runuser -u akmods -- /usr/libexec/i915-pps/build-i915 "$release" "$work" >>"$log" 2>&1 &&
-   /usr/libexec/i915-pps/install-i915 "$release" "$work/i915.ko" \
+if runuser -u akmods -- /usr/libexec/i915-pps/build-i915.sh "$release" "$work" >>"$log" 2>&1 &&
+   /usr/libexec/i915-pps/install-i915.sh "$release" "$work/i915.ko" \
        "$image" >>"$log" 2>&1; then
     status "Patched i915 is ready for $release."
 else

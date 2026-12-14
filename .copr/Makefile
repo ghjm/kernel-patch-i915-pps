@@ -19,7 +19,7 @@ srpm:
 	name_version=$$(rpmspec -q --srpm --qf '%{name}-%{version}' "$$processed_spec"); \
 	tar -czf "$(outdir)/$$name_version.tar.gz" \
 	    --transform="s,^,$$name_version/," \
-	    LICENSE README.md 96-i915-pps.install build-i915 install-i915 maintain-i915 patches; \
+	    LICENSE README.md scripts patches; \
 	rpmbuild -bs --define "_topdir $(abspath $(outdir))" \
 	    --define "_sourcedir $(abspath $(outdir))" \
 	    --define "_srcrpmdir $(abspath $(outdir))" \

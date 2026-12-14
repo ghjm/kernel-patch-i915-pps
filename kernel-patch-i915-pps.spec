@@ -49,11 +49,9 @@ Fedora kernel source RPM, configuration, and exported symbols.
 # The installed helpers build i915 against each target kernel.
 
 %install
-install -D -m 0755 96-i915-pps.install %{buildroot}%{_prefix}/lib/kernel/install.d/96-i915-pps.install
-for tool in build-i915 install-i915 maintain-i915; do
-    install -D -m 0755 "$tool" "%{buildroot}%{_libexecdir}/i915-pps/$tool"
-done
-for patch in patches/v1/*.patch patches/v2/*.patch; do
+install -D -m 0755 -t %{buildroot}%{_prefix}/lib/kernel/install.d scripts/96-i915-pps.install
+install -D -m 0755 -t %{buildroot}%{_libexecdir}/i915-pps scripts/*.sh
+for patch in patches/v*/*.patch; do
     install -D -m 0644 "$patch" "%{buildroot}%{_libexecdir}/i915-pps/$patch"
 done
 
@@ -72,11 +70,11 @@ if [ "$1" -eq 1 ]; then
 fi
 
 %posttrans
-%{_libexecdir}/i915-pps/maintain-i915 install-default
+%{_libexecdir}/i915-pps/maintain-i915.sh install-default
 
 %preun
 if [ "$1" -eq 0 ]; then
-    %{_libexecdir}/i915-pps/maintain-i915 remove-all || exit 1
+    %{_libexecdir}/i915-pps/maintain-i915.sh remove-all || exit 1
 fi
 
 %files

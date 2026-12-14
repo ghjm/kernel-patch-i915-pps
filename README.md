@@ -53,7 +53,7 @@ Keep generated RPMs, source archives, and kernel build workspaces out of Git.
 Run from this directory with an empty workspace:
 
 ```bash
-./build-i915 7.2.11-300.fc45.x86_64 /path/to/empty-workspace
+./scripts/build-i915.sh 7.2.11-300.fc45.x86_64 /path/to/empty-workspace
 ```
 
 An optional third argument supplies a local Fedora source RPM. The result is

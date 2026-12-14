@@ -10,7 +10,11 @@ usage() {
 release=$1
 [[ $release =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.fc[0-9]+\.x86_64$ ]] || usage
 work=$(realpath -- "$2")
-patches=$(dirname "$(realpath -- "$0")")/patches
+script_dir=$(dirname "$(realpath -- "$0")")
+patches=$script_dir/patches
+if [[ ${script_dir##*/} == scripts ]]; then
+    patches=$script_dir/../patches
+fi
 
 die() { printf 'i915 PPS: %s\n' "$*" >&2; exit 1; }
 
@@ -66,22 +70,25 @@ if [[ -s linux-kernel-test.patch ]] && (( $(wc -l < linux-kernel-test.patch) > 9
 fi
 
 series=
-for candidate in "$patches"/v{1,2}; do
+while IFS= read -r -d '' candidate; do
+    [[ -d $candidate && ${candidate##*/} =~ ^v[0-9]+$ ]] || continue
     pending=()
     present=()
     for patch in "$candidate"/*.patch; do
+        [[ -f $patch ]] || continue
         if git -C "$source" apply --reverse --check "$patch" 2>/dev/null; then
             present+=("$patch")
         else
             pending+=("$patch")
         fi
     done
+    (( ${#pending[@]} + ${#present[@]} > 0 )) || continue
     if (( ${#pending[@]} == 0 )) ||
        git -C "$source" apply --check "${pending[@]}" 2>/dev/null; then
         series=$candidate
         break
     fi
-done
+done < <(printf '%s\0' "$patches"/v[0-9]* | sort -zrV)
 [[ -n $series ]] || die "no matching PPS patch series for the source layout in $release"
 
 for patch in "${present[@]}"; do
